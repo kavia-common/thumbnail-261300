@@ -31,6 +31,7 @@
 #include <fcntl.h>
 #include <vector>
 #include <iterator>
+#include <string>
 
 #ifdef _OBJ_DETECTION_
 #include <jansson.h>
@@ -64,6 +65,7 @@ extern "C" {
 #include "rtConnection.h"
 #include "rtLog.h"
 #include "rtMessage.h"
+#include "rbus.h"
 #include "HttpClient.h"
 
 #ifdef _HAS_XSTREAM_
@@ -326,6 +328,7 @@ private:
 	STH_STATUS createPayload(char* uploadFname);
 	STH_STATUS checkPayload(char* uploadFname);
 	bool checkForQuietTime();
+	std::string gsTnTStamp;
         
 #ifdef _OBJ_DETECTION_
 	STH_STATUS updateUploadPayload(char * fname, DetectionResult result);
@@ -395,6 +398,12 @@ private:
 	static void onMsgCvrUpload(rtMessageHeader const* hdr, uint8_t const* buff, uint32_t n, void* closure);
 	static void onMsgRefresh(rtMessageHeader const* hdr, uint8_t const* buff, uint32_t n, void* closure);
 	static void dynLogOnMessage(rtMessageHeader const* hdr, uint8_t const* buff, uint32_t n, void* closure);
+	static void getMotionDetectionTime(rtMessageHeader const* hdr, uint8_t const* buff, uint32_t n, void* closure);
+
+
+	// Get and Set functions for last motion detection time
+	std::string& get_last_motion_detection();
+	void set_last_motion_detection(char* val);
 
 #ifdef _OBJ_DETECTION_
 	static void onMsgROIChanged(rtMessageHeader const* hdr, uint8_t const* buff, uint32_t n, void* closure);
@@ -443,6 +452,7 @@ private:
 	std::mutex stnMutex;
 	std::mutex uploadMutex;
 	std::mutex hres_data_lock;
+        std::mutex motionMutex;
 
 #ifdef _OBJ_DETECTION_
 	std::mutex detectionMutex;

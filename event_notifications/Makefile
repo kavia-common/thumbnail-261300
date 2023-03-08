@@ -18,6 +18,7 @@
 ##########################################################################
 
 # Add dependent libraries
+USE_RBUS = yes
 #USE_OPENCV = yes
 USE_HTTPCLIENT = yes
 USE_RFCCONFIG = yes

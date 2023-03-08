@@ -272,6 +272,7 @@ SmartThumbnail::SmartThumbnail():
 				eventquietTimeStart(0),
 				stnUploadMaxTimeOut(STN_MAX_UPLOAD_TIME_OUT_20),
 				eventDOIquietTimeStart(0),
+        			gsTnTStamp(""),
 #ifdef _OBJ_DETECTION_
 				clipEnd(false),
 				detectionCompleted(false),
@@ -2104,6 +2105,69 @@ void SmartThumbnail::onMsgProcessFrame(rtMessageHeader const* hdr, uint8_t const
 
 	rtMessage_Release(m);
 }
+/** @description: Callback function for Motion Detection Time
+ *  @param[in] hdr : pointer to rtMessage Header
+ *  @param[in] buff : buffer for data received via rt message
+ *  @param[in] n : number of bytes received
+ *  @return: void
+ */
+
+void SmartThumbnail::getMotionDetectionTime(rtMessageHeader const* hdr, uint8_t const* buff, uint32_t n, void* closure)
+{
+    rtConnection con = (rtConnection) closure;
+
+    rtMessage req;
+    rtMessage_FromBytes(&req, buff, n);
+
+    if (rtMessageHeader_IsRequest(hdr))
+    {
+         char* tmp_buff = NULL;
+         uint32_t tmp_buff_length = 0;
+
+         rtMessage_ToString(req, &tmp_buff, &tmp_buff_length);
+         rtLog_Debug("Req : %.*s", tmp_buff_length, tmp_buff);
+         free(tmp_buff);
+
+         std::string motionDetectionTime = smartThInst->get_last_motion_detection();
+         // create response
+         rtMessage res;
+         rtMessage_Create(&res);
+
+         rtMessage_SetString (res, "MotionDetectionTime", motionDetectionTime.c_str());
+
+         RDK_LOG(RDK_LOG_INFO,"LOG.RDK.SMARTTHUMBNAIL","(%s):%d Last Motion Detection Time: %s\n", __FUNCTION__, __LINE__, motionDetectionTime.c_str());
+
+         rtConnection_SendResponse(con, hdr, res, 1000);
+
+         rtMessage_Release(res);
+    }
+    rtMessage_Release(req);
+
+}
+
+/** @description: Set the value for the global variable for motion detection
+ *  @param[in] Local Time stamp variable
+ *  @return: void
+ */
+
+void SmartThumbnail::set_last_motion_detection(char* val)
+{
+  std::unique_lock<std::mutex> lock(motionMutex);
+  gsTnTStamp = std::string(val);
+  lock.unlock();
+}
+
+/** @description: Get the value for the global variable for motion detection
+ *  @param[in] NULL
+ *  @return: string
+ */
+
+std::string& SmartThumbnail::get_last_motion_detection()
+{
+  std::unique_lock<std::mutex> lock(motionMutex);
+  return gsTnTStamp;
+  lock.unlock();
+}
 
 void SmartThumbnail::ProcessFrameMetadata(SmarttnMetadata_thumb sm, int motionFlags)
 {
@@ -2447,6 +2511,8 @@ STH_STATUS SmartThumbnail::rtMsgInit()
 
 	rtConnection_AddListener(connectionRecv, "RDKC.SMARTTN.CAPTURE",onMsgCaptureFrame, NULL);
 	rtConnection_AddListener(connectionRecv, "RDKC.SMARTTN.METADATA",onMsgProcessFrame, NULL);
+	rtConnection_AddListener(connectionRecv, "RDKC.SMARTTN.MOTIONDETECTIONTIME",getMotionDetectionTime, connectionRecv);
+
 
 #ifdef _OBJ_DETECTION_
 	rtConnection_AddListener(connectionRecv, "RDKC.SMARTTN.ROICHANGE",onMsgROIChanged, NULL);
@@ -2792,7 +2858,7 @@ STH_STATUS SmartThumbnail::uploadPayload()
 #else
 		stnUploadTime = currTime.tv_sec;
 #endif
-
+		set_last_motion_detection(sTnTStamp);
 		if (cvrEnabled) {
 			RDK_LOG( RDK_LOG_INFO,"LOG.RDK.SMARTTHUMBNAIL","%s(%d): Smart Thumbnail uploaded successfully with header X-TimeStamp-Delta: %s X-EVENT-TIME: %s X-BoundingBox: %d %d %d %d X-VIDEO-RECORDING:CVR X-BoundingBoxes: %s\n", __FUNCTION__, __LINE__, deltaTS, sTnTStamp, payload.unionBox.boundingBoxXOrd, payload.unionBox.boundingBoxYOrd, payload.unionBox.boundingBoxWidth, payload.unionBox.boundingBoxHeight, objectBoxsBuf);
 			t2_event_d("STN_INFO_Uploaded", 1);
@@ -3325,4 +3391,3 @@ SmarttnMetadata_thumb::SmarttnMetadata_thumb()
 
 	s_curr_time = NULL;
 }
-
