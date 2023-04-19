@@ -1145,7 +1145,7 @@ STH_STATUS SmartThumbnail::updateUploadPayload(char * fname, DetectionResult res
 	STH_STATUS ret = STH_NO_PAYLOAD;
 
 	//Add the JSON object in the STN payload
-	//std::unique_lock<std::mutex> lock(stnMutex);
+	std::unique_lock<std::mutex> lock(stnMutex);
 
 	createJSONFromDetectionResult(result, detectionResult);
 
@@ -1175,7 +1175,7 @@ STH_STATUS SmartThumbnail::updateUploadPayload(char * fname, DetectionResult res
 	ret =  STH_SUCCESS;
 	RDK_LOG(RDK_LOG_DEBUG,"LOG.RDK.SMARTTHUMBNAIL","%s(%d) payload updated with json string\n", __FUNCTION__ , __LINE__);
 
-	//lock.unlock();
+	lock.unlock();
 	return ret;
 }
 
@@ -2727,13 +2727,32 @@ STH_STATUS SmartThumbnail::uploadPayload()
 				memset(readBuf,0,STN_UPLOAD_SEND_LEN);
 			}
 
-			lock.unlock();
 #else
 			dataLen = payload.objFrame.total() * payload.objFrame.elemSize();
 			dataPtr = reinterpret_cast<char*>(payload.objFrame.data);
 			//cv::imencode(".jpg", payload.objFrame, dataPtr);
 			//dataLen = dataPtr.size();
 #endif
+
+#ifdef _OBJ_DETECTION_
+			if(smartThInst -> detectionEnabled) {
+				if(payload.detectionResult == NULL) {
+					RDK_LOG( RDK_LOG_WARN,"LOG.RDK.SMARTTHUMBNAIL","%s(%d): Detection result is NULL, loading default result. Current payload name: %s, current detection clip name : %s, currSTN fname : %s, detectionInProgress: %s\n", __FUNCTION__, __LINE__, payload.fname, currDetectionSTNFname, currSTN.fname, (detectionInProgress == true) ? "true" : "false");
+					json_object_set_new(payload.detectionResult, "tags", json_array());
+				}
+				char *jsonStr = json_dumps(payload.detectionResult, 0);
+				RDK_LOG( RDK_LOG_INFO,"LOG.RDK.SMARTTHUMBNAIL","%s(%d): X-IMAGE-METADATA: %s\n", __FUNCTION__, __LINE__, jsonStr);
+				//Apply base64 encoding on the metadata
+				memset(encodedBuff, 0, sizeof(encodedBuff));
+				b64_encode((uint8_t*)jsonStr, strlen(jsonStr), (uint8_t*)encodedBuff);
+				RDK_LOG( RDK_LOG_DEBUG,"LOG.RDK.SMARTTHUMBNAIL","%s(%d): encoded X-IMAGE-METADATA: %s\n", __FUNCTION__, __LINE__, (char*)encodedBuff);
+				if(jsonStr) {
+					free(jsonStr);
+				}
+			}
+#endif
+
+			lock.unlock();
 		}
 
 		/* Add Header */
@@ -2792,20 +2811,7 @@ STH_STATUS SmartThumbnail::uploadPayload()
 
 #ifdef _OBJ_DETECTION_
 		if(smartThInst -> detectionEnabled) {
-			if(payload.detectionResult == NULL) {
-				RDK_LOG( RDK_LOG_WARN,"LOG.RDK.SMARTTHUMBNAIL","%s(%d): Detection result is NULL, loading default result. Current payload name: %s, current detection clip name : %s, currSTN fname : %s, detectionInProgress: %s\n", __FUNCTION__, __LINE__, payload.fname, currDetectionSTNFname, currSTN.fname, (detectionInProgress == true) ? "true" : "false");
-				json_object_set_new(payload.detectionResult, "tags", json_array());
-			}
-			char *jsonStr = json_dumps(payload.detectionResult, 0);
-			RDK_LOG( RDK_LOG_INFO,"LOG.RDK.SMARTTHUMBNAIL","%s(%d): X-IMAGE-METADATA: %s\n", __FUNCTION__, __LINE__, jsonStr);
-			//Apply base64 encoding on the metadata
-			memset(encodedBuff, 0, sizeof(encodedBuff));
-			b64_encode((uint8_t*)jsonStr, strlen(jsonStr), (uint8_t*)encodedBuff);
-			RDK_LOG( RDK_LOG_DEBUG,"LOG.RDK.SMARTTHUMBNAIL","%s(%d): encoded X-IMAGE-METADATA: %s\n", __FUNCTION__, __LINE__, (char*)encodedBuff);
 			smartThInst->httpClient->addHeader("X-IMAGE-METADATA", encodedBuff);
-			if(jsonStr) {
-				free(jsonStr);
-			}
 		}
 #endif
 
