@@ -27,6 +27,24 @@ volatile bool SmartThumbnail::tnUploadConfRefreshed = false;
 volatile bool SmartThumbnail::eventConfRefreshed = false;
 
 int SmartThumbnail::waitingInterval = 1 ;
+
+/** @description: fille upload confirmation
+ *  @param[in] void
+ *  @return: void
+ */
+#ifdef ENABLE_TEST_HARNESS
+void SmartThumbnail::notifyXvision(int ThStnUploadStatus) {
+	rtMessage msg;
+	rtMessage_Create(&msg);
+	rtMessage_SetInt32(msg, "status",ThStnUploadStatus);
+	rtError err = rtConnection_SendMessage(connectionSend, msg, "RDKC.TESTHARNESS.CONFIRM");
+	rtLog_Debug("SendRequest:%s", rtStrError(err));
+	if (err != RT_OK) {
+	  RDK_LOG( RDK_LOG_ERROR,"LOG.RDK.SMARTTHUMBNAIL","%s(%d) Error sending msg via rtmessage\n", __FILE__,__LINE__);
+	}
+	rtMessage_Release(msg);
+}
+#endif
 #ifdef _OBJ_DETECTION_
 #ifdef ENABLE_TEST_HARNESS
 bool SmartThumbnail::waitForNextDetectionFrame()
@@ -3132,6 +3150,9 @@ void SmartThumbnail::triggerUpload()
 
 		STH_STATUS ret = smartThInst->uploadPayload();
 		if (ret == STH_SUCCESS) {
+#ifdef ENABLE_TEST_HARNESS
+			smartThInst->notifyXvision(1);
+#endif
 			RDK_LOG( RDK_LOG_INFO,"LOG.RDK.SMARTTHUMBNAIL","%s(%d): Removing smart thumbnail upload file: %s\n",__FILE__, __LINE__, uploadFname);
 #ifdef _OBJ_DETECTION_
 			//Check if there is a delivery in the list to upload, if the preveously uploaded is not a delivery

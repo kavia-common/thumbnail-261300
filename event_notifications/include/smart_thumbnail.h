@@ -318,6 +318,9 @@ public:
 #endif
 
 	static void sigHandler(int signum);
+#ifdef ENABLE_TEST_HARNESS
+	void notifyXvision(int ThStnUploadStatus);
+#endif
 
 private:
 	SmartThumbnail();
@@ -492,6 +495,7 @@ private:
 
 
 #endif
+
 #ifndef ENABLE_TEST_HARNESS
 	std::thread eventSimulatorThread;
 #endif
