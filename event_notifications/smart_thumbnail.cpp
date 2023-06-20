@@ -273,6 +273,7 @@ SmartThumbnail::SmartThumbnail():
 				stnUploadMaxTimeOut(STN_MAX_UPLOAD_TIME_OUT_20),
 				eventDOIquietTimeStart(0),
         			gsTnTStamp(""),
+				lastMotionTStamp(""),
 #ifdef _OBJ_DETECTION_
 				clipEnd(false),
 				detectionCompleted(false),
@@ -2152,9 +2153,22 @@ void SmartThumbnail::getMotionDetectionTime(rtMessageHeader const* hdr, uint8_t 
 
 void SmartThumbnail::set_last_motion_detection(char* val)
 {
-  std::unique_lock<std::mutex> lock(motionMutex);
-  gsTnTStamp = std::string(val);
-  lock.unlock();
+	std::unique_lock<std::mutex> lock(motionMutex);
+	gsTnTStamp = std::string(val);
+	std::ofstream ofs;
+
+	ofs.open(LAST_MOTION_DETECTION_FILE, std::ofstream::out | std::ofstream::trunc);
+
+	// update and persist the last motion detection time
+	if (ofs.is_open()) {
+		ofs << gsTnTStamp.c_str();
+		ofs.close();
+	}
+	else {
+		RDK_LOG(RDK_LOG_WARN,"LOG.RDK.SMARTTHUMBNAIL","%s(%d): Failed to open last motion detection file in write mode\n", __FUNCTION__, __LINE__);
+	}
+
+	lock.unlock();
 }
 
 /** @description: Get the value for the global variable for motion detection
@@ -2164,9 +2178,29 @@ void SmartThumbnail::set_last_motion_detection(char* val)
 
 std::string& SmartThumbnail::get_last_motion_detection()
 {
-  std::unique_lock<std::mutex> lock(motionMutex);
-  return gsTnTStamp;
-  lock.unlock();
+	std::unique_lock<std::mutex> lock(motionMutex);
+
+	// retrieve the last motion detection time
+	if(gsTnTStamp == "") {
+		std::ifstream ifs;
+		ifs.open(LAST_MOTION_DETECTION_FILE, std::ifstream::in);
+
+		if(ifs.is_open()) {
+			ifs >> lastMotionTStamp;
+			ifs.close();
+		}
+		else {
+			RDK_LOG(RDK_LOG_WARN,"LOG.RDK.SMARTTHUMBNAIL","%s(%d): Failed to open last motion detection file in read mode\n", __FUNCTION__, __LINE__);
+			lastMotionTStamp = "Can't retrieve last motion detection time";
+		}
+
+		return lastMotionTStamp;
+	}
+	else {
+		return gsTnTStamp;
+	}
+
+	lock.unlock();
 }
 
 void SmartThumbnail::ProcessFrameMetadata(SmarttnMetadata_thumb sm, int motionFlags)

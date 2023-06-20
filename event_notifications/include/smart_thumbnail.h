@@ -32,6 +32,7 @@
 #include <vector>
 #include <iterator>
 #include <string>
+#include <fstream>
 
 #ifdef _OBJ_DETECTION_
 #include <jansson.h>
@@ -89,12 +90,14 @@ extern "C" {
 #include "telemetry_busmessage_sender.h"
 
 #define FILEPATH_LEN                    64
-#define CACHE_SMARTTHUMBNAIL      	"/tmp/cache_smart_thumbnail.txt"
+#define CACHE_SMARTTHUMBNAIL            "/tmp/cache_smart_thumbnail.txt"
+#define LAST_MOTION_DETECTION_FILE      "/opt/last_motion_detection.txt"
 #define FW_NAME_MAX_LENGTH              512
 #define CONFIG_STRING_MAX               (256)
 #define YUV_HRES_BUFFER_ID		0
 #define YUV_HRES_FRAME_WIDTH		1280
 #define YUV_HRES_FRAME_HEIGHT		720
+#define SIZE				512
 #ifdef XHB1
 #define YUV_MRES_FRAME_WIDTH           640
 #define YUV_MRES_FRAME_HEIGHT          480
@@ -329,6 +332,7 @@ private:
 	STH_STATUS checkPayload(char* uploadFname);
 	bool checkForQuietTime();
 	std::string gsTnTStamp;
+	std::string lastMotionTStamp;
         
 #ifdef _OBJ_DETECTION_
 	STH_STATUS updateUploadPayload(char * fname, DetectionResult result);
