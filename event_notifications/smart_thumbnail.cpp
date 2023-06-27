@@ -43,6 +43,7 @@ void SmartThumbnail::notifyXvision(int ThStnUploadStatus) {
 	  RDK_LOG( RDK_LOG_ERROR,"LOG.RDK.SMARTTHUMBNAIL","%s(%d) Error sending msg via rtmessage\n", __FILE__,__LINE__);
 	}
 	rtMessage_Release(msg);
+	return;
 }
 #endif
 #ifdef _OBJ_DETECTION_
@@ -95,6 +96,7 @@ void SmartThumbnail::notifyXvision(const DetectionResult &result, double motionT
 	}
 
 	rtMessage_Release(m);
+	return;
 
 }
 #endif
@@ -141,6 +143,7 @@ void callback_func(const DetectionResult &result)
 	RDK_LOG( RDK_LOG_DEBUG,"LOG.RDK.SMARTTHUMBNAIL","%s(%d): No of persons detected : %d\n", __FUNCTION__, __LINE__, result.personScores.size());
 	mpipe_port_onMotionEvent(false);
 	SmartThumbnail::getInstance()->onCompletedDeliveryDetection(result);
+	return;
 }
 
 void SmartThumbnail::onCompletedDeliveryDetection(const DetectionResult &result)
@@ -172,6 +175,7 @@ void SmartThumbnail::onCompletedDeliveryDetection(const DetectionResult &result)
 	memset(smartThInst->currDetectionSTNFname, 0, sizeof(smartThInst->currDetectionSTNFname));
 	smartThInst->setDetectionStatus(true);
 	smartThInst->detectionInProgress = false;
+	return;
 }
 
 std::vector<cv::Point> SmartThumbnail::getPolygonInCroppedRegion(std::vector<cv::Point> polygon, std::vector<cv::Point> croppedRegion) {
@@ -351,6 +355,7 @@ void SmartThumbnail::sigHandler(int signum){
 	else if( SIGINT == signum) {
 		termFlag = true;
 	}
+	return;
 }
 
 /** @description: creates the instance for smart thumbnail
@@ -708,6 +713,7 @@ void SmartThumbnail::startSimulatorThread()
 {
 	RDK_LOG( RDK_LOG_INFO,"LOG.RDK.SMARTTHUMBNAIL","%s(%d): Creating Clip event simulator thread.\n", __FUNCTION__, __LINE__);
 	eventSimulatorThread = std::thread(SmartThumbnail::generateCVREvents);
+	return;
 }
 #endif
 
@@ -906,6 +912,7 @@ void SmartThumbnail::printSTNList()
 	for (std::vector<STHPayload>::iterator it = STNList.begin(); it != STNList.end(); ++it) {
 		RDK_LOG( RDK_LOG_DEBUG,"LOG.RDK.SMARTTHUMBNAIL","%s(%d):STN fname  ->  STN tstam : %s  -> %llu \n", __FILE__, __LINE__, (*it).fname, (*it).tstamp);
 	}
+	return;
 }
 
 /** @description: checks smart thumbnail timestamp
@@ -1157,6 +1164,7 @@ void SmartThumbnail::createJSONFromDetectionResult(DetectionResult result, json_
 	RDK_LOG(RDK_LOG_INFO,"LOG.RDK.SMARTTHUMBNAIL","%s(%d) Person Stats:%s\n", __FUNCTION__ , __LINE__, personStat.c_str());
 	t2_event_s("Person_split", "Person Stats:");
 	json_object_set_new(resultJson,"tags", tags_array);
+	return;
 }
 
 STH_STATUS SmartThumbnail::updateUploadPayload(char * fname, DetectionResult result)
@@ -1563,6 +1571,7 @@ void SmartThumbnail::onDingNotification(rtMessageHeader const* hdr, uint8_t cons
 	}
 
 	rtMessage_Release(req);
+	return;
 }
 #endif
 
@@ -1603,6 +1612,7 @@ void SmartThumbnail::onMsgRefresh(rtMessageHeader const* hdr, uint8_t const* buf
 	}
 
 	rtMessage_Release(req);
+	return;
 }
 
 void SmartThumbnail::OnClipGenStart(const char* cvrClipFname)
@@ -1634,6 +1644,7 @@ void SmartThumbnail::OnClipGenStart(const char* cvrClipFname)
 	//reset payload flag
 	smartThInst->isPayloadAvailable = false;
 	smartThInst->maxBboxArea = 0;
+	return;
 
 }
 
@@ -1705,6 +1716,7 @@ void SmartThumbnail::OnClipGenEnd(const char * cvrClipFname)
 	if(!smartThInst->isPayloadAvailable) {
 		RDK_LOG(RDK_LOG_DEBUG,"LOG.RDK.SMARTTHUMBNAIL","(%s):%d \t3. Smart Thumbnail is not available during current period.\n", __FUNCTION__, __LINE__);
 	}
+	return;
 
 }
 
@@ -1742,6 +1754,7 @@ void SmartThumbnail::onMsgCvr(rtMessageHeader const* hdr, uint8_t const* buff, u
 	}
 
 	rtMessage_Release(req);
+	return;
 }
 
 void SmartThumbnail::OnClipUploadSuccess(const char* cvrClipFname)
@@ -1783,6 +1796,7 @@ void SmartThumbnail::OnClipUploadSuccess(const char* cvrClipFname)
     		RDK_LOG(RDK_LOG_INFO,"LOG.RDK.SMARTTHUMBNAIL","(%s):%d  No payload available for CVR clip:%s.\n", __FUNCTION__, __LINE__, cvrClipFname);
 
 	}
+	return;
 }
 
 /** @description: Callback function for CVR clip upload status
@@ -1831,6 +1845,7 @@ void SmartThumbnail::onMsgCvrUpload(rtMessageHeader const* hdr, uint8_t const* b
 	}
 
 	rtMessage_Release(req);
+	return;
 }
 
 /** @description: Callback function for dynamic logging
@@ -1875,6 +1890,7 @@ void SmartThumbnail::dynLogOnMessage(rtMessageHeader const* hdr, uint8_t const* 
 	}
 
 	rtMessage_Release(req);
+	return;
 }
 
 /** @description    : Callback function to capture high resolution frame
@@ -1919,7 +1935,8 @@ void SmartThumbnail::onMsgCaptureFrame(rtMessageHeader const* hdr, uint8_t const
 
 	rtMessage_Release(m);
 
-	smartThInst -> CaptureFrame(lResFramePTS);	
+	smartThInst -> CaptureFrame(lResFramePTS);
+	return;
 
 }
 
@@ -1990,6 +2007,7 @@ void SmartThumbnail::CaptureFrame(uint64_t lResFramePTS)
 #endif
 
 	lock.unlock();
+	return;
 
 }
 
@@ -2010,6 +2028,7 @@ void SmartThumbnail::printROI()
 		}
 		RDK_LOG(RDK_LOG_INFO,"LOG.RDK.SMARTTHUMBNAIL","%s(%d) ROI : %s\n", __FUNCTION__ , __LINE__, roiCoords.c_str());
 	}
+	return;
 }
 
 /** @description    : Print polygon coordinates.
@@ -2030,6 +2049,7 @@ void SmartThumbnail::printPolygonCoords(const char * str, std::vector<cv::Point>
 		}
 	}
 	RDK_LOG(RDK_LOG_DEBUG,"LOG.RDK.SMARTTHUMBNAIL","%s(%d) %s : %s\n", __FUNCTION__ , __LINE__, str, coords.c_str());
+	return;
 }
 
 /** @description    : Callback function on ROI change.
@@ -2061,6 +2081,7 @@ void SmartThumbnail::onMsgROIChanged(rtMessageHeader const* hdr, uint8_t const* 
 	}
 
 	rtMessage_Release(m);
+	return;
 }
 
 /** @description    : Callback function on DOI change.
@@ -2097,6 +2118,7 @@ void SmartThumbnail::onMsgDOIChanged(rtMessageHeader const* hdr, uint8_t const* 
 		RDK_LOG(RDK_LOG_INFO,"LOG.RDK.SMARTTHUMBNAIL","%s(%d) Disabled DOI.\n", __FUNCTION__ , __LINE__);
 	}
 	rtMessage_Release(m);
+	return;
 }
 
 #endif
@@ -2127,6 +2149,7 @@ void SmartThumbnail::onMsgProcessFrame(rtMessageHeader const* hdr, uint8_t const
 	smartThInst -> ProcessFrameMetadata(sm, motionFlags);
 
 	rtMessage_Release(m);
+	return;
 }
 /** @description: Callback function for Motion Detection Time
  *  @param[in] hdr : pointer to rtMessage Header
@@ -2165,6 +2188,7 @@ void SmartThumbnail::getMotionDetectionTime(rtMessageHeader const* hdr, uint8_t 
          rtMessage_Release(res);
     }
     rtMessage_Release(req);
+    return;
 
 }
 
@@ -2191,6 +2215,7 @@ void SmartThumbnail::set_last_motion_detection(char* val)
 	}
 
 	lock.unlock();
+	return;
 }
 
 /** @description: Get the value for the global variable for motion detection
@@ -2393,7 +2418,7 @@ void SmartThumbnail::ProcessFrameMetadata(SmarttnMetadata_thumb sm, int motionFl
 		RDK_LOG(RDK_LOG_DEBUG,"LOG.RDK.SMARTTHUMBNAIL","%s(%d) Metadata discarded. %d %d %d %d %d\n",
 		  __FUNCTION__ , __LINE__, smartThInst->isHresFrameReady, sm.event_type, lBboxArea, smartThInst->maxBboxArea, isInsideROI);
 	}
-
+	return;
 
 }
 
@@ -2456,6 +2481,7 @@ void SmartThumbnail::resetObjFrameData()
 		RDK_LOG( RDK_LOG_DEBUG,"LOG.RDK.SMARTTHUMBNAIL","%s(%d): Releasing maxBboxObjYUVFrame\n", __FILE__, __LINE__);
 		smartThInst -> ofData.maxBboxObjYUVFrame.release();
 	}
+	return;
 }
 
 /** @description   : resizes smart thumbnail to default height & width
@@ -2550,6 +2576,7 @@ void SmartThumbnail::updateObjFrameData(int32_t boundingBoxXOrd,int32_t bounding
 
 	imwrite(tmpFname, lHresRGBMat);
 #endif
+	return;
 
 }
 
@@ -2614,6 +2641,7 @@ void SmartThumbnail::stringifyEventDateTime(char* strEvtDateTime , size_t evtdat
 
 	tv = gmtime(&evtDateTime);
 	strftime(strEvtDateTime, evtdatetimeSize,"%FT%TZ", tv);
+	return;
 }
 
 /**
@@ -2986,6 +3014,7 @@ STH_STATUS SmartThumbnail::receiveRtmessage()
 
 	RDK_LOG( RDK_LOG_INFO,"LOG.RDK.SMARTTHUMBNAIL","%s(%d): Exit rtMessage listening loop .\n",__FUNCTION__,__LINE__);
 	cv.notify_one();
+	return STH_SUCCESS;
 }
 
 void SmartThumbnail::generateCVREvents()
@@ -3027,6 +3056,7 @@ void SmartThumbnail::generateCVREvents()
 		RDK_LOG( RDK_LOG_DEBUG,"LOG.RDK.SMARTTHUMBNAIL","%s(%d): Simulate : CLIP_UPLOAD_OK.\n", __FILE__, __LINE__);
 		smartThInst -> OnClipUploadSuccess(clipName);
 	}
+	return;
 }
 
 #ifdef _OBJ_DETECTION_
@@ -3051,6 +3081,7 @@ bool SmartThumbnail::updateCacheWithLatestDelivery()
 			std::swap((*it), (*listEnd));
 		}
 	}
+	return true;
 
 }
 
@@ -3077,6 +3108,7 @@ void SmartThumbnail::waitForDeliveryResult()
 	time_taken = (end.tv_sec - start.tv_sec) * 1e6;
 	time_taken = (time_taken + (end.tv_usec - start.tv_usec)) * 1e-6;
 	RDK_LOG( RDK_LOG_INFO,"LOG.RDK.SMARTTHUMBNAIL","%s(%d): Upload waited %lf seconds for delivery detection!!!\n",__FUNCTION__,__LINE__, time_taken);
+	return;
 }
 #endif
 
@@ -3178,6 +3210,7 @@ void SmartThumbnail::triggerUpload()
 		size = STNList.size();
 		lock.unlock();
 	} while(size);
+	return;
 }
 
 void SmartThumbnail::uploadSTN()
@@ -3220,6 +3253,7 @@ void SmartThumbnail::uploadSTN()
 		}
 	}
 	RDK_LOG( RDK_LOG_INFO,"LOG.RDK.SMARTTHUMBNAIL","%s(%d): Exiting smart thumbnail upload thread.\n",__FUNCTION__,__LINE__);
+	return;
 }
 
 /**
@@ -3298,6 +3332,7 @@ int SmartThumbnail::setModelName(char* modelName)
 		RDK_LOG( RDK_LOG_INFO,"LOG.RDK.SMARTTHUMBNAIL","%s(%d):GET ModelName failed : %d\n", __FILE__, __LINE__);
 	}
 #endif
+	return STH_SUCCESS;
 }
 
 /**
@@ -3352,6 +3387,7 @@ int SmartThumbnail::setMacAddress(char* macAddress)
 		RDK_LOG( RDK_LOG_INFO,"LOG.RDK.SMARTTHUMBNAIL","%s(%d):GET MAC failed : %d\n", __FILE__, __LINE__);
 	}
 #endif
+	return STH_SUCCESS;
 }
 
 
@@ -3366,6 +3402,7 @@ void SmartThumbnail::updateObjectBoxs(BoundingBox *objectBox, int32_t index)
 	smartThInst -> objectBoxs[index].boundingBoxYOrd = objectBox->boundingBoxYOrd;
 	smartThInst -> objectBoxs[index].boundingBoxWidth = objectBox->boundingBoxWidth;
 	smartThInst -> objectBoxs[index].boundingBoxHeight = objectBox->boundingBoxHeight;
+	return;
 }
 
 /** @description    : update SmarttnMetadat_thumb details to sm from the rtMessage m
@@ -3434,6 +3471,7 @@ void SmarttnMetadata_thumb::from_rtMessage(SmarttnMetadata_thumb *smInfo, const 
 		RDK_LOG( RDK_LOG_DEBUG,"LOG.RDK.SMARTTHUMBNAIL","%s(%d): objectBoxs[%d].boundingBoxHeight:%d\n", __FILE__, __LINE__,i,smInfo->objectBoxs[i].boundingBoxHeight);
 		rtMessage_Release(bbox);
 	}
+	return;
 
 }
 
