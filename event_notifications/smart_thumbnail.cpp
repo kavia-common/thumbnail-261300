@@ -1149,12 +1149,14 @@ STH_STATUS SmartThumbnail::updateUploadPayload(char * fname, DetectionResult res
 	std::unique_lock<std::mutex> lock(stnMutex);
 
 	createJSONFromDetectionResult(result, detectionResult);
+	RDK_LOG( RDK_LOG_INFO,"LOG.RDK.SMARTTHUMBNAIL","%s(%d): Updatinging the detection result for file %s \n", __FUNCTION__, __LINE__, fname);
 
 	if(!strcmp(currSTN.fname, fname)) {
 		if(result.deliveryScore > 0) {
 			currSTN.deliveryDetected = true;
 		}
 		currSTN.detectionResult = detectionResult;
+		RDK_LOG( RDK_LOG_INFO,"LOG.RDK.SMARTTHUMBNAIL","%s(%d): Updatinging the detection result. Current SMT filename : %s \n", __FUNCTION__, __LINE__, currSTN.fname);
 	}
 
 	if(!strcmp(payload.fname, fname)) {
@@ -1162,6 +1164,7 @@ STH_STATUS SmartThumbnail::updateUploadPayload(char * fname, DetectionResult res
 			payload.deliveryDetected = true;
 		}
 		payload.detectionResult = detectionResult;
+		RDK_LOG( RDK_LOG_INFO,"LOG.RDK.SMARTTHUMBNAIL","%s(%d): Updatinging the detection result. Current payload filename : %s \n", __FUNCTION__, __LINE__, payload.fname);
 	}
 
 	for (std::vector<STHPayload>::iterator it = STNList.begin(); it != STNList.end(); ++it) {
@@ -1170,6 +1173,7 @@ STH_STATUS SmartThumbnail::updateUploadPayload(char * fname, DetectionResult res
 			if(result.deliveryScore > 0) {
 				(*it).deliveryDetected = true;
 			}
+			RDK_LOG( RDK_LOG_INFO,"LOG.RDK.SMARTTHUMBNAIL","%s(%d): Updatinging the detection result. Current filename from list: %s \n", __FUNCTION__, __LINE__, (*it).fname);
 		}
 	}
     
@@ -2772,6 +2776,7 @@ STH_STATUS SmartThumbnail::uploadPayload()
 			if(smartThInst -> detectionEnabled) {
 				if(payload.detectionResult == NULL) {
 					RDK_LOG( RDK_LOG_WARN,"LOG.RDK.SMARTTHUMBNAIL","%s(%d): Detection result is NULL, loading default result. Current payload name: %s, current detection clip name : %s, currSTN fname : %s, detectionInProgress: %s\n", __FUNCTION__, __LINE__, payload.fname, currDetectionSTNFname, currSTN.fname, (detectionInProgress == true) ? "true" : "false");
+					payload.detectionResult = json_object();
 					json_object_set_new(payload.detectionResult, "tags", json_array());
 				}
 				char *jsonStr = json_dumps(payload.detectionResult, 0);
