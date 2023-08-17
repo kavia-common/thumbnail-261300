@@ -1640,7 +1640,7 @@ void SmartThumbnail::OnClipGenStart(const char* cvrClipFname)
 void SmartThumbnail::OnClipGenEnd(const char * cvrClipFname)
 {
 	if(!smartThInst->cvrClipGenStarted) {
-		RDK_LOG(RDK_LOG_ERROR,"LOG.RDK.SMARTTHUMBNAIL","(%s):%d \t2. Recevied CVR_CLIP_GEN_END before CVR_CLIP_GEN_START.\n", __FUNCTION__, __LINE__);
+		RDK_LOG(RDK_LOG_WARN,"LOG.RDK.SMARTTHUMBNAIL","(%s):%d \t2. Recevied CVR_CLIP_GEN_END before CVR_CLIP_GEN_START.\n", __FUNCTION__, __LINE__);
 	}
 
 #ifdef _OBJ_DETECTION_
