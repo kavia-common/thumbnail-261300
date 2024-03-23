@@ -481,19 +481,24 @@ private:
 	bool detectionHang;
 
 #ifdef ENABLE_TEST_HARNESS
-	bool testHarnessOnFileFeed;
 	std::vector<cv::Mat> yuvPlanes, yuvChannels;
-	cv::Mat fileFrameYUV, planeUV, curr_frame;
-	uint64_t currTstamp, detectionTstamp;
-	std::condition_variable detectionCv;
+	cv::Mat fileFrameYUV, planeUV;
+	uint64_t detectionTstamp;
 	int THFileNum, THFrameNum, lastProcessedFrame;
-	int FileNum = 0, FrameNum = 0, fps;
 	uint64_t detectionStartTime, clipStartTime;
 #else
 	struct timeval detectionStartTime, clipStartTime;
 #endif
 
 
+#endif
+
+#ifdef ENABLE_TEST_HARNESS
+bool testHarnessOnFileFeed;
+int FileNum = 0, FrameNum = 0, fps;
+cv::Mat curr_frame;
+uint64_t currTstamp;
+std::condition_variable detectionCv;
 #endif
 
 #ifndef ENABLE_TEST_HARNESS

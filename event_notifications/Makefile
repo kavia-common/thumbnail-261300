@@ -106,7 +106,11 @@ SRC += smart_thumbnail.cpp main.cpp
 
 OBJ = $(SRC:.cpp=.o)
 
+ifeq ($(ENABLE_TEST_HARNESS), true)
+RELEASE_TARGET = eventnotification_TH
+else
 RELEASE_TARGET = eventnotification
+endif
 DEBUG_TARGET = eventnotification_debug
 
 all: $(RELEASE_TARGET) $(DEBUG_TARGET)

@@ -111,15 +111,19 @@ function build()
 {
     configure
     echo "Configure is done"
-
-    cd $RDK_SOURCE_PATH
-
     echo "RDK_SOURCE_PATH :::::: $RDK_SOURCE_PATH"
     make all
-
     echo "thumbnail build is done"
     echo "Starting make install... $RDK_COMPONENT_NAME"
-    install
+    make install
+
+    cd ./event_notifications
+    echo "Start build eventnotification_TH..."
+    make clean
+    export ENABLE_TEST_HARNESS=true
+    make
+    echo "Start install eventnotification_TH... $RDK_COMPONENT_NAME"
+    make install
 }
 
 # This Function peforms the rebuild to generate the webrtc.node
@@ -135,8 +139,6 @@ function install()
     echo "Start thumbnail Installation"
 
     cd $RDK_SOURCE_PATH
-   
-    make install
 
     if [ $ENABLE_DELIVERY_DETECTION == 'true' ]; then
         cp -r ./motion_notification/pre_built/mediapipe ${RDK_SDROOT}/etc
