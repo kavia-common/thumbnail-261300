@@ -32,8 +32,8 @@
 #include "rdk_debug.h"
 #include "telemetry_busmessage_sender.h"
 
-#define DEFAULT_DNS_CACHE_TIMEOUT	60
-#define MAX_RETRY_COUNT			3
+#define DEFAULT_DNS_CACHE_TIMEOUT       60
+#define MAX_RETRY_COUNT                 3
 #define UPLOAD_TIME_INTERVAL            30
 #define UPLOAD_DATA_LEN                 2048
 #define FW_MAX_LENGTH                   512
@@ -52,38 +52,41 @@ class DingNotification
 		void init(char* mac,char* modelName,char* firmware);
 		bool waitForDing();
 		bool signalDing(bool status,struct timespec dingTime);
-                bool getDingTNUploadStatus() { return m_DingTNuploadStatus ; }
+		bool getDingTNUploadStatus() { return m_DingTNuploadStatus ; }
 		int  getQuiteTime();
-                void uploadDingThumbnail();
+		void uploadDingThumbnail();
 	private:
 		static DingNotification* m_Instance;
 		static volatile bool m_termFlag;
-                static volatile bool m_confRefreshed;
-                static int waitInterval;
+		static volatile bool m_confRefreshed;
+		static int waitInterval;
 		static bool monitorDingNotification();
-                static void uploadDingSnapShot();
+		static void uploadDingSnapShot();
 
- 		HttpClient* m_httpClient;
- 		HttpClient* m_tnHttpClient;
+		HttpClient* m_httpClient;
+		HttpClient* m_tnHttpClient;
 		std::mutex m_dingMutex;
 		std::condition_variable m_cv;
 		int m_dnsCacheTimeout;
-                char m_dingNotifUploadURL[CONFIG_STRING_MAX];
-                char m_dingNotifAuthCode[AUTH_TOKEN_MAX];
+		char m_dingNotifUploadURL[CONFIG_STRING_MAX];
+		char m_dingNotifAuthCode[AUTH_TOKEN_MAX];
 		char m_snapShotUploadURL[CONFIG_STRING_MAX];
 		char m_snapShotAuthCode[AUTH_TOKEN_MAX];
-                char m_modelName[CONFIG_STRING_MAX];
-                char m_macAddress[CONFIG_STRING_MAX];
-                char m_firmwareName[FW_MAX_LENGTH];
+		char m_modelName[CONFIG_STRING_MAX];
+		char m_macAddress[CONFIG_STRING_MAX];
+		char m_firmwareName[FW_MAX_LENGTH];
 		bool m_uploadReady;
-                bool m_DingTNuploadStatus;
+		bool m_DingTNuploadStatus;
 		int m_quiteTime;
 		int m_snapShotHeight;
 		int m_snapShotWidth;
 		struct timespec m_dingTime;
+		int32_t m_iscvrenabled;
+		cvr_provision_info_t m_cloudRecorderInfo;
 		int retryAtExpRate();
 		int getDingConf();
 		int getTnUploadConf();
+		int32_t read_cvr_config(cvr_provision_info_t *pCloudRecorderInfo);
 		void sendDingNotification();
 		void uploadSnapShot();
 		void stringifyDateTime(char* strEvtDateTime , size_t evtdatetimeSize, time_t evtDateTime);
